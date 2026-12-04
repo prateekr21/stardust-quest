@@ -313,7 +313,6 @@
         <div class="actions">
           <button class="action primary" id="yes" type="button">Yes! 💖</button>
           <button class="action secondary" id="no" type="button" aria-label="No">No 🙈</button>
-          <button class="action secondary" id="real-no" type="button" hidden>No thanks 💛</button>
           <button class="action secondary" id="replay" type="button" hidden>Play again? 💕</button>
         </div>
       </div>
@@ -334,7 +333,6 @@
     const finishCopy = document.querySelector("#finish-copy");
     const yesButton = document.querySelector("#yes");
     const noButton = document.querySelector("#no");
-    const realNoButton = document.querySelector("#real-no");
     const replayButton = document.querySelector("#replay");
     let score = 0;
     let noDodges = 0;
@@ -396,11 +394,11 @@
       finishCopy.textContent = copy;
       yesButton.hidden = true;
       noButton.hidden = true;
-      realNoButton.hidden = true;
       replayButton.hidden = false;
     }
 
     function dodgeNo() {
+      if (noDodges >= 3) return;
       noDodges += 1;
       const maxLeft = finish.clientWidth - noButton.offsetWidth - 16;
       const minTop = Math.round(finish.clientHeight * 0.62);
@@ -410,21 +408,25 @@
       noButton.style.transform = "none";
 
       if (noDodges >= 3) {
-        finishCopy.textContent = "You can always choose no—no pressure 💛";
-        realNoButton.hidden = false;
+        finishCopy.textContent = "Okay, I'll stop teasing you—no pressure 💛";
       }
     }
 
-    noButton.addEventListener("mouseenter", dodgeNo);
-    noButton.addEventListener("click", dodgeNo);
+    noButton.addEventListener("mouseenter", () => {
+      if (noDodges < 3) dodgeNo();
+    });
+
+    noButton.addEventListener("click", () => {
+      if (noDodges < 3) {
+        dodgeNo();
+      } else {
+        showAnswer("Thanks for being honest 💛", "No pressure at all—hope the little quest still made you smile 😊");
+      }
+    });
 
     yesButton.addEventListener("click", () => {
       showAnswer("Yay! You made Prateek's day! 🥰", "Tell him on WhatsApp and let him plan something lovely 💕");
       sprinkle();
-    });
-
-    realNoButton.addEventListener("click", () => {
-      showAnswer("Thanks for being honest 💛", "No pressure at all—hope the little quest still made you smile 😊");
     });
 
     replayButton.addEventListener("click", () => {
