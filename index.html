@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff5f2">
+  <title>A tiny quest for Apoorva</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #321b4a;
+      --muted: #78688a;
+      --pink: #ff83aa;
+      --gold: #ffd98e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 24px 16px;
+      display: grid;
+      place-items: center;
+      overflow-x: hidden;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 20% 12%, #ffe4ed 0, transparent 30%),
+        radial-gradient(ellipse at 86% 85%, #f5e1ff 0, transparent 33%),
+        #fff7f7;
+      font-family: ui-rounded, "Avenir Next", Avenir, system-ui, sans-serif;
+    }
+
+    button { font: inherit; }
+
+    .card {
+      position: relative;
+      width: min(100%, 450px);
+      padding: 30px 24px 22px;
+      overflow: hidden;
+      text-align: center;
+      border: 1px solid #fff;
+      border-radius: 30px;
+      background: rgb(255 252 249 / 94%);
+      box-shadow: 0 24px 70px rgb(81 47 97 / 13%);
+    }
+
+    .eyebrow {
+      margin: 0 0 9px;
+      color: #b25d91;
+      font-size: .72rem;
+      font-weight: 850;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.5rem, 12vw, 3.6rem);
+      font-weight: 500;
+      letter-spacing: -.055em;
+      line-height: 1.03;
+    }
+
+    .subtitle {
+      max-width: 330px;
+      margin: 12px auto 21px;
+      color: var(--muted);
+      font-size: .97rem;
+      line-height: 1.55;
+    }
+
+    .game {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgb(255 255 255 / 55%);
+      border-radius: 24px;
+      color: white;
+      background:
+        radial-gradient(ellipse at 50% 115%, #b174aa 0, transparent 42%),
+        radial-gradient(ellipse at 18% 100%, #774f99 0, transparent 45%),
+        linear-gradient(160deg, #36224f, #604174 58%, #98628c);
+      box-shadow: inset 0 0 45px rgb(37 17 61 / 20%);
+    }
+
+    .game::before, .game::after {
+      position: absolute;
+      content: "✦";
+      color: rgb(255 236 193 / 75%);
+      animation: twinkle 2.3s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    .game::before { top: 76px; left: 13%; font-size: 17px; }
+    .game::after { top: 147px; right: 12%; font-size: 13px; animation-delay: .8s; }
+
+    .game-top {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 16px 0;
+      color: #fff2f7;
+      font-size: .79rem;
+      font-weight: 750;
+    }
+
+    .meter {
+      height: 5px;
+      margin: 10px 16px 0;
+      overflow: hidden;
+      border-radius: 9px;
+      background: rgb(255 255 255 / 20%);
+    }
+
+    .meter-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #ff9fbd, #ffdf97);
+      transition: width .35s ease;
+    }
+
+    .play-area {
+      position: relative;
+      height: 245px;
+      margin-top: 2px;
+      touch-action: manipulation;
+    }
+
+    .moon {
+      position: absolute;
+      top: 31px;
+      right: 27px;
+      width: 37px;
+      height: 37px;
+      border-radius: 50%;
+      background: #ffe8ad;
+      box-shadow: 0 0 28px rgb(255 225 157 / 42%);
+    }
+
+    .hill {
+      position: absolute;
+      right: -8%;
+      bottom: -55px;
+      left: -8%;
+      height: 110px;
+      border-radius: 50% 50% 0 0;
+      background: linear-gradient(170deg, #76548e, #503766);
+    }
+
+    .hill::after {
+      position: absolute;
+      top: 21px;
+      left: -13%;
+      width: 75%;
+      height: 105px;
+      border-radius: 50% 50% 0 0;
+      background: #684879;
+      content: "";
+    }
+
+    .star-button {
+      position: absolute;
+      z-index: 2;
+      top: 48%;
+      left: 50%;
+      width: 72px;
+      height: 72px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      color: #fff3bd;
+      background: transparent;
+      cursor: pointer;
+      font-size: 3.2rem;
+      line-height: 1;
+      text-shadow: 0 0 22px #ffe5a0, 0 0 40px rgb(255 202 146 / 55%);
+      transform: translate(-50%, -50%);
+      animation: float 1.8s ease-in-out infinite;
+      transition: top .3s ease, left .3s ease, scale .2s ease;
+      touch-action: manipulation;
+    }
+
+    .star-button:hover { scale: 1.2; }
+    .star-button:active { scale: .8; }
+    .star-button:focus-visible, .action:focus-visible, .share:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 4px;
+    }
+
+    .game-hint {
+      position: absolute;
+      z-index: 1;
+      right: 12px;
+      bottom: 13px;
+      left: 12px;
+      margin: 0;
+      color: #f7eaf5;
+      font-size: .82rem;
+      text-shadow: 0 1px 5px #39234d;
+    }
+
+    .message {
+      position: absolute;
+      z-index: 3;
+      inset: 0;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      padding: 24px;
+      color: var(--ink);
+      background: rgb(255 248 251 / 97%);
+    }
+
+    .message[hidden] { display: none; }
+    .message h2 {
+      margin: 0 0 9px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.85rem;
+      font-weight: 500;
+    }
+
+    .message p {
+      max-width: 310px;
+      margin: 0 0 17px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; }
+
+    .action, .share {
+      min-height: 46px;
+      padding: 0 17px;
+      border: 0;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 750;
+      transition: transform .15s ease;
+    }
+
+    .action:hover, .share:hover { transform: translateY(-2px); }
+    .action.primary {
+      color: #fff;
+      background: linear-gradient(135deg, #ee6596, #bd62a5);
+      box-shadow: 0 8px 18px rgb(204 79 134 / 22%);
+    }
+    .action.secondary, .share { color: #a34a7d; background: #ffedf3; }
+    .share { margin-top: 16px; background: transparent; color: var(--muted); font-size: .88rem; }
+    .made-with { margin: 15px 0 0; color: #a58d9a; font-size: .75rem; }
+
+    .confetti {
+      position: absolute;
+      z-index: 4;
+      pointer-events: none;
+      animation: fly 850ms ease-out forwards;
+    }
+
+    @keyframes float { 50% { translate: 0 -9px; } }
+    @keyframes twinkle { to { opacity: .35; transform: scale(.75) rotate(25deg); } }
+    @keyframes fly {
+      to { transform: translate(var(--x), var(--y)) rotate(35deg) scale(.5); opacity: 0; }
+    }
+
+    @media (max-width: 360px) {
+      .card { padding-right: 17px; padding-left: 17px; }
+      .play-area { height: 220px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <p class="eyebrow">✦ a little stardust quest ✦</p>
+    <h1>Apoorva Shet</h1>
+    <p class="subtitle">The night sky hid a little surprise for you. Catch 5 shooting stars to find it ✨</p>
+
+    <section class="game" aria-label="Shooting star collecting game">
+      <div class="game-top">
+        <span id="score">Stars: 0 / 5</span>
+        <span id="hint">Find the glowing star</span>
+      </div>
+      <div class="meter" aria-hidden="true"><div class="meter-fill" id="meter-fill"></div></div>
+      <div class="play-area">
+        <div class="moon" aria-hidden="true"></div>
+        <div class="hill" aria-hidden="true"></div>
+        <button class="star-button" id="star" type="button" aria-label="Catch the shooting star">✦</button>
+        <p class="game-hint" id="game-hint">Psst... it's twinkling somewhere up there 👀</p>
+      </div>
+      <div class="message" id="finish" role="status" aria-live="polite" hidden>
+        <h2 id="finish-title">You found it! 💌</h2>
+        <p id="finish-copy">My favorite part of any day is getting to talk to you. So... would you let me take you on a little date?</p>
+        <div class="actions">
+          <button class="action primary" id="yes" type="button">Yes, let's go! ✨</button>
+          <button class="action secondary" id="maybe" type="button">Maybe... tell me more 😊</button>
+        </div>
+      </div>
+    </section>
+
+    <button class="share" id="share" type="button">Send Apoorva this quest on WhatsApp ↗</button>
+    <p class="made-with">A small corner of the universe made just for you ♡</p>
+  </main>
+
+  <script>
+    const star = document.querySelector("#star");
+    const scoreLabel = document.querySelector("#score");
+    const hint = document.querySelector("#hint");
+    const gameHint = document.querySelector("#game-hint");
+    const meterFill = document.querySelector("#meter-fill");
+    const finish = document.querySelector("#finish");
+    const finishTitle = document.querySelector("#finish-title");
+    const finishCopy = document.querySelector("#finish-copy");
+    const yesButton = document.querySelector("#yes");
+    const maybeButton = document.querySelector("#maybe");
+    let score = 0;
+    const starSpots = [
+      [24, 35], [73, 34], [46, 26], [31, 62], [65, 60],
+      [81, 49], [19, 53], [53, 48], [39, 39], [69, 29]
+    ];
+    let spotIndex = 0;
+
+    function sprinkle() {
+      const card = document.querySelector(".card");
+      const bounds = card.getBoundingClientRect();
+      for (let i = 0; i < 10; i += 1) {
+        const piece = document.createElement("span");
+        piece.className = "confetti";
+        piece.textContent = ["💖", "✨", "💕"][i % 3];
+        piece.style.left = `${bounds.width / 2}px`;
+        piece.style.top = "150px";
+        piece.style.setProperty("--x", `${Math.random() * 260 - 130}px`);
+        piece.style.setProperty("--y", `${Math.random() * -180 - 20}px`);
+        card.append(piece);
+        window.setTimeout(() => piece.remove(), 900);
+      }
+    }
+
+    star.addEventListener("click", () => {
+      if (score >= 5) return;
+      score += 1;
+      scoreLabel.textContent = `Stars: ${score} / 5`;
+      meterFill.style.width = `${score * 20}%`;
+      star.animate(
+        [{ scale: "1" }, { scale: "1.5", opacity: ".2" }, { scale: "1" }],
+        { duration: 300, easing: "ease-out" }
+      );
+
+      const encouragements = [
+        "A little star for your lovely smile ✨",
+        "The sky says you're pretty wonderful 💫",
+        "You're making this constellation glow 🌟",
+        "Almost there, stargazer 💖"
+      ];
+
+      if (score < 5) {
+        gameHint.textContent = encouragements[score - 1];
+        spotIndex = (spotIndex + 3) % starSpots.length;
+        star.style.left = `${starSpots[spotIndex][0]}%`;
+        star.style.top = `${starSpots[spotIndex][1]}%`;
+      } else {
+        hint.textContent = "Surprise unlocked!";
+        gameHint.textContent = "The stars saved one just for you 💌";
+        star.hidden = true;
+        finish.hidden = false;
+        sprinkle();
+      }
+    });
+
+    yesButton.addEventListener("click", () => {
+      finishTitle.textContent = "Yay! It's a date! 🥰";
+      finishCopy.textContent = "You just made my day 🥰 Pick a day and I'll plan something lovely!";
+      yesButton.hidden = true;
+      maybeButton.textContent = "Play again? 💕";
+      maybeButton.onclick = () => window.location.reload();
+      sprinkle();
+    });
+
+    maybeButton.addEventListener("click", () => {
+      finishTitle.textContent = "Of course 😊";
+      finishCopy.textContent = "No pressure at all. I just wanted to make you smile. We can chat about it whenever you like.";
+      yesButton.hidden = true;
+      maybeButton.textContent = "Play again? 💕";
+      maybeButton.onclick = () => window.location.reload();
+    });
+
+    document.querySelector("#share").addEventListener("click", () => {
+      const text = "A little stardust quest made just for you, Apoorva ✨";
+      const url = window.location.href;
+      window.open(
+        `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`,
+        "_blank",
+        "noopener,noreferrer"
+      );
+    });
+  </script>
+</body>
+</html>
