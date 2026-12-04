@@ -249,6 +249,15 @@
       box-shadow: 0 8px 18px rgb(204 79 134 / 22%);
     }
     .action.secondary, .share { color: #a34a7d; background: #ffedf3; }
+    #no {
+      position: absolute;
+      z-index: 4;
+      top: 76%;
+      left: 70%;
+      transform: translate(-50%, -50%);
+      transition: left .2s ease, top .2s ease;
+    }
+
     .share { margin-top: 16px; background: transparent; color: var(--muted); font-size: .88rem; }
     .made-with { margin: 15px 0 0; color: #a58d9a; font-size: .75rem; }
 
@@ -299,11 +308,13 @@
         <p class="game-hint" id="game-hint">Psst... it's twinkling somewhere up there 👀</p>
       </div>
       <div class="message" id="finish" role="status" aria-live="polite" hidden>
-        <h2 id="finish-title">You found it! 💌</h2>
-        <p id="finish-copy">My favorite part of any day is getting to talk to you. So... would you let me take you on a little date?</p>
+        <h2 id="finish-title">Do you like Prateek Raikar? 💖</h2>
+        <p id="finish-copy">Be honest... I can take it 😄</p>
         <div class="actions">
-          <button class="action primary" id="yes" type="button">Yes, let's go! ✨</button>
-          <button class="action secondary" id="maybe" type="button">Maybe... tell me more 😊</button>
+          <button class="action primary" id="yes" type="button">Yes! 💖</button>
+          <button class="action secondary" id="no" type="button" aria-label="No">No 🙈</button>
+          <button class="action secondary" id="real-no" type="button" hidden>No, for real 😌</button>
+          <button class="action secondary" id="replay" type="button" hidden>Play again? 💕</button>
         </div>
       </div>
     </section>
@@ -322,8 +333,11 @@
     const finishTitle = document.querySelector("#finish-title");
     const finishCopy = document.querySelector("#finish-copy");
     const yesButton = document.querySelector("#yes");
-    const maybeButton = document.querySelector("#maybe");
+    const noButton = document.querySelector("#no");
+    const realNoButton = document.querySelector("#real-no");
+    const replayButton = document.querySelector("#replay");
     let score = 0;
+    let noDodges = 0;
     const starSpots = [
       [24, 35], [73, 34], [46, 26], [31, 62], [65, 60],
       [81, 49], [19, 53], [53, 48], [39, 39], [69, 29]
@@ -377,21 +391,44 @@
       }
     });
 
-    yesButton.addEventListener("click", () => {
-      finishTitle.textContent = "Yay! It's a date! 🥰";
-      finishCopy.textContent = "You just made my day 🥰 Pick a day and I'll plan something lovely!";
+    function showAnswer(title, copy) {
+      finishTitle.textContent = title;
+      finishCopy.textContent = copy;
       yesButton.hidden = true;
-      maybeButton.textContent = "Play again? 💕";
-      maybeButton.onclick = () => window.location.reload();
+      noButton.hidden = true;
+      realNoButton.hidden = true;
+      replayButton.hidden = false;
+    }
+
+    function dodgeNo() {
+      noDodges += 1;
+      const maxLeft = finish.clientWidth - noButton.offsetWidth - 16;
+      const minTop = Math.round(finish.clientHeight * 0.62);
+      const maxTop = finish.clientHeight - noButton.offsetHeight - 12;
+      noButton.style.left = `${Math.round(12 + Math.random() * Math.max(0, maxLeft - 12))}px`;
+      noButton.style.top = `${Math.round(minTop + Math.random() * Math.max(0, maxTop - minTop))}px`;
+      noButton.style.transform = "none";
+
+      if (noDodges >= 3) {
+        finishCopy.textContent = "You can say no for real too—no pressure 💛";
+        realNoButton.hidden = false;
+      }
+    }
+
+    noButton.addEventListener("mouseenter", dodgeNo);
+    noButton.addEventListener("click", dodgeNo);
+
+    yesButton.addEventListener("click", () => {
+      showAnswer("Yay! You made Prateek's day! 🥰", "Tell him on WhatsApp and let him plan something lovely 💕");
       sprinkle();
     });
 
-    maybeButton.addEventListener("click", () => {
-      finishTitle.textContent = "Of course 😊";
-      finishCopy.textContent = "No pressure at all. I just wanted to make you smile. We can chat about it whenever you like.";
-      yesButton.hidden = true;
-      maybeButton.textContent = "Play again? 💕";
-      maybeButton.onclick = () => window.location.reload();
+    realNoButton.addEventListener("click", () => {
+      showAnswer("Thanks for being honest 💛", "No pressure at all—hope the little quest still made you smile 😊");
+    });
+
+    replayButton.addEventListener("click", () => {
+      window.location.reload();
     });
 
     document.querySelector("#share").addEventListener("click", () => {
